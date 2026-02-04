@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Will You Be My Valentine?</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        min-height: 100vh;
+        background: #ffe6ee;
+        overflow: hidden;
+        font-family: 'Nunito', sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+
+    /* Floating hearts + names */
+    .floating {
+        position: fixed;
+        bottom: -50px;
+        animation: floatUp linear infinite;
+        opacity: 0.8;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    @keyframes floatUp {
+        from {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateY(-110vh);
+            opacity: 0;
+        }
+    }
+
+    .heart {
+        font-size: 18px;
+        color: #ff4d6d;
+    }
+
+    .name {
+        font-family: 'Pacifico', cursive;
+        color: #ff0000;
+        font-size: 20px;
+    }
+
+    /* Center content */
+    .container {
+        z-index: 10;
+        background: rgba(255,255,255,0.9);
+        padding: 30px 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        max-width: 420px;
+        width: 90%;
+        position: relative;
+    }
+
+    .container img {
+        width: 220px;
+        transition: all 0.5s ease;
+        display: block;
+        margin: 0 auto;
+    }
+
+    .question {
+        margin-top: 15px;
+        font-size: 22px;
+        color: black;
+        font-weight: bold;
+    }
+
+    .buttons {
+        margin-top: 20px;
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        transition: all 0.3s ease;
+    }
+
+    button {
+        border: none;
+        padding: 12px 22px;
+        font-size: 18px;
+        border-radius: 30px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: bold;
+        min-width: 100px;
+    }
+
+    #yesBtn {
+        background: #ff4d6d;
+        color: white;
+        transform-origin: center;
+    }
+
+    #noBtn {
+        background: #2ecc71;
+        color: white;
+    }
+
+    #yesBtn:hover {
+        transform: scale(1.05);
+    }
+
+    .yay {
+        font-family: 'Pacifico', cursive;
+        font-size: 36px;
+        color: #ff2f92;
+        margin-top: 15px;
+        animation: pop 0.6s ease infinite alternate;
+    }
+
+    @keyframes pop {
+        from { transform: scale(1); }
+        to { transform: scale(1.1); }
+    }
+
+    /* For final big yes button */
+    .big-yes-only .buttons {
+        justify-content: center;
+        gap: 0;
+    }
+    
+    .big-yes-only #yesBtn {
+        width: 100%;
+        font-size: 24px;
+        padding: 20px;
+        animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+</style>
+</head>
+<body>
+
+<!-- Floating background -->
+<script>
+    const body = document.body;
+
+    function createFloatingItem(className, text) {
+        const el = document.createElement('div');
+        el.className = `floating ${className}`;
+        el.textContent = text;
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.animationDuration = (6 + Math.random() * 8) + 's';
+        el.style.fontSize = (14 + Math.random() * 16) + 'px';
+        body.appendChild(el);
+
+        setTimeout(() => el.remove(), 15000);
+    }
+
+    setInterval(() => createFloatingItem('heart', '❤️'), 250);
+    setInterval(() => createFloatingItem('name', 'Nadia'), 900);
+</script>
+
+<div class="container" id="container">
+    <!-- ИЗМЕНЕНО: Заменено первое изображение -->
+    <img id="teddyImg" src="https://media1.tenor.com/m/6piefEKnSkMAAAAC/cute-bear.gif" alt="Cute Bear with Flowers">
+
+    <div class="question" id="questionText">
+        will you be my valentine???
+    </div>
+
+    <div class="buttons" id="buttons">
+        <button id="yesBtn">yes</button>
+        <button id="noBtn">no</button>
+    </div>
+</div>
+
+<script>
+    const noStages = [
+        "are you sure",
+        "are you sure you're sure",
+        "you better say yes",
+        "princess plz say yes",
+        "😣 im crying babe"
+    ];
+
+    let noIndex = 0;
+    let yesScale = 1;
+
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const buttonsDiv = document.getElementById('buttons');
+    const container = document.getElementById('container');
+    const teddyImg = document.getElementById('teddyImg');
+    const questionText = document.getElementById('questionText');
+
+    function growYes() {
+        yesScale += 0.3;
+        yesBtn.style.transform = `scale(${yesScale})`;
+        
+        // При последней стадии делаем кнопку огромной
+        if (noIndex === noStages.length - 1) {
+            container.classList.add('big-yes-only');
+            yesBtn.style.transform = 'scale(1)';
+            yesBtn.style.width = '100%';
+            yesBtn.style.fontSize = '28px';
+            yesBtn.style.padding = '25px';
+        }
+    }
+
+    noBtn.addEventListener('click', function(e) {
+        if (noIndex < noStages.length) {
+            // Меняем текст кнопки no
+            e.target.textContent = noStages[noIndex];
+            growYes();
+            noIndex++;
+
+            // Если это последняя стадия "😣 im crying babe"
+            if (noIndex === noStages.length) {
+                // При клике на последнюю кнопку
+                e.target.addEventListener('click', function finalClick() {
+                    // Удаляем кнопку no
+                    e.target.remove();
+                    // Оставляем только мишку и огромную кнопку yes
+                    questionText.textContent = "will you be my valentine???";
+                    yesBtn.style.transform = 'scale(1)';
+                    yesBtn.style.width = '100%';
+                    yesBtn.style.fontSize = '30px';
+                    yesBtn.style.padding = '30px';
+                    yesBtn.textContent = 'YES';
+                }, { once: true }); // Обработчик сработает только один раз
+            }
+        }
+    });
+
+    yesBtn.addEventListener('click', () => {
+        // ИЗМЕНЕНО: Заменено второе изображение
+        teddyImg.src = "https://i.pinimg.com/originals/c8/84/49/c884493abadebdb88a9cfd3d61776783.gif";
+        // Меняем текст
+        questionText.innerHTML = `<div class="yay">YAAAAAAY</div>`;
+        // Очищаем кнопки
+        buttonsDiv.innerHTML = '';
+        // Можно добавить поздравительное сообщение
+        const congrats = document.createElement('div');
+        congrats.style.marginTop = '20px';
+        congrats.style.fontSize = '18px';
+        congrats.style.color = '#ff4d6d';
+        congrats.textContent = 'You made me the happiest bear in the world! 💕';
+        container.appendChild(congrats);
+    });
+</script>
+
+</body>
+</html>
